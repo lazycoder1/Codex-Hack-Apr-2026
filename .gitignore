@@ -1,0 +1,18 @@
+.DS_Store
+.env
+*.pyc
+__pycache__/
+
+.venv/
+node_modules/
+
+experiment 1/gemma4-hf/.venv/
+experiment 1/gemma4-hf/model/model.safetensors
+experiment 1/mlx-audio-stack/.venv/
+experiment 1/mlx-audio-stack/.venv-mlx-lm/
+experiment 1/mlx-audio-stack/models/
+experiment 1/unmute/.venv/
+experiment 1/unmute/local_services/.venv/
+
+training/distilbert_interrupt_gate/.venv/
+training/distilbert_interrupt_gate/generated/model_artifacts/

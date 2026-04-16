@@ -1,0 +1,12 @@
+fastapi[standard]>=0.115.0
+httpx>=0.27.0
+kokoro-onnx
+msgpack>=1.1.0
+numpy>=2.0.0
+openai>=1.0.0
+pydantic>=2.7.0
+python-multipart>=0.0.9
+sphn>=0.2.0
+uvicorn[standard]>=0.30.0
+websockets>=15.0.0
+cerebras_cloud_sdk>=1.0.0

@@ -1,0 +1,26 @@
+{
+  "scenario_id": "chorecoin_pitch_v1",
+  "target_rows": 5000,
+  "slice_files": [
+    "specs/generated/slice_01_false_premise.json",
+    "specs/generated/slice_02_contradiction.json",
+    "specs/generated/slice_03_impossible_mechanism.json",
+    "specs/generated/slice_04_unit_economics.json",
+    "specs/generated/slice_05_safety_risk.json",
+    "specs/generated/slice_06_legal_risk.json",
+    "specs/generated/slice_07_ethical_risk.json",
+    "specs/generated/slice_08_buzzword_abuse.json",
+    "specs/generated/slice_09_fraud_energy.json",
+    "specs/generated/slice_10_overclaim_without_evidence.json",
+    "specs/generated/slice_11_good_pitch_hard_negatives.json",
+    "specs/generated/slice_12_weak_but_not_yet_interrupt.json",
+    "specs/generated/slice_13_evasive_founder_followups.json",
+    "specs/generated/slice_14_reinforcement_after_other_judge.json",
+    "specs/generated/slice_15_direct_address_positive_reference.json",
+    "specs/generated/slice_16_direct_address_negative_reference.json",
+    "specs/generated/slice_17_asr_positive_variants.json",
+    "specs/generated/slice_18_asr_negative_variants.json",
+    "specs/generated/slice_19_strong_answer_second_order_risk.json",
+    "specs/generated/slice_20_cooldown_and_restraint.json"
+  ]
+}

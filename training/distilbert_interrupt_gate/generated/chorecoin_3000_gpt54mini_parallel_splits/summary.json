@@ -1,0 +1,7 @@
+{
+  "source_rows": 3000,
+  "train_rows": 2400,
+  "val_rows": 302,
+  "test_rows": 298,
+  "output_dir": "training/distilbert_interrupt_gate/generated/chorecoin_3000_gpt54mini_parallel_splits"
+}

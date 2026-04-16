@@ -1,0 +1,372 @@
+{
+  "created_at": "2026-04-16T08:30:35.099360+00:00",
+  "sample_rate": 24000,
+  "dataset": [
+    {
+      "sample_id": "sample_00",
+      "voice": "af_sarah",
+      "text": "Hello there can you hear me clearly",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_00_af_sarah.wav",
+      "duration_sec": 1.6
+    },
+    {
+      "sample_id": "sample_01",
+      "voice": "af_sarah",
+      "text": "Please cancel active speech as soon as the user starts talking and wait for the next request",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_01_af_sarah.wav",
+      "duration_sec": 5.141333333333334
+    },
+    {
+      "sample_id": "sample_02",
+      "voice": "af_sarah",
+      "text": "Kyutai Whisper Kokoro and Ollama are all running locally on this machine today",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_02_af_sarah.wav",
+      "duration_sec": 4.416
+    },
+    {
+      "sample_id": "sample_03",
+      "voice": "af_sarah",
+      "text": "We are benchmarking speech recognition on clean synthetic English audio before adding background noise",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_03_af_sarah.wav",
+      "duration_sec": 5.930666666666666
+    },
+    {
+      "sample_id": "sample_04",
+      "voice": "af_heart",
+      "text": "Hello there can you hear me clearly",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_04_af_heart.wav",
+      "duration_sec": 1.728
+    },
+    {
+      "sample_id": "sample_05",
+      "voice": "af_heart",
+      "text": "Please cancel active speech as soon as the user starts talking and wait for the next request",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_05_af_heart.wav",
+      "duration_sec": 5.312
+    },
+    {
+      "sample_id": "sample_06",
+      "voice": "af_heart",
+      "text": "Kyutai Whisper Kokoro and Ollama are all running locally on this machine today",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_06_af_heart.wav",
+      "duration_sec": 4.544
+    },
+    {
+      "sample_id": "sample_07",
+      "voice": "af_heart",
+      "text": "We are benchmarking speech recognition on clean synthetic English audio before adding background noise",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_07_af_heart.wav",
+      "duration_sec": 6.058666666666666
+    },
+    {
+      "sample_id": "sample_08",
+      "voice": "am_puck",
+      "text": "Hello there can you hear me clearly",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_08_am_puck.wav",
+      "duration_sec": 1.6213333333333333
+    },
+    {
+      "sample_id": "sample_09",
+      "voice": "am_puck",
+      "text": "Please cancel active speech as soon as the user starts talking and wait for the next request",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_09_am_puck.wav",
+      "duration_sec": 5.482666666666667
+    },
+    {
+      "sample_id": "sample_10",
+      "voice": "am_puck",
+      "text": "Kyutai Whisper Kokoro and Ollama are all running locally on this machine today",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_10_am_puck.wav",
+      "duration_sec": 4.928
+    },
+    {
+      "sample_id": "sample_11",
+      "voice": "am_puck",
+      "text": "We are benchmarking speech recognition on clean synthetic English audio before adding background noise",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_11_am_puck.wav",
+      "duration_sec": 6.506666666666667
+    }
+  ],
+  "models": {
+    "whisper_tiny": {
+      "label": "faster-whisper-tiny",
+      "load_sec": 1.4736623750013678,
+      "warmup_sec": 0.6296132919997035,
+      "total_inference_sec": 2.947456872996554,
+      "mean_inference_sec": 0.24562140608304617,
+      "median_inference_sec": 0.21516137500020704,
+      "total_audio_sec": 53.269333333333336,
+      "rtf": 0.05533121382527571,
+      "corpus_wer": 0.0718954248366013,
+      "mean_sample_wer": 0.07051282051282051,
+      "median_sample_wer": 0.0
+    },
+    "kyutai_mlx": {
+      "label": "kyutai/stt-1b-en_fr-mlx",
+      "load_sec": 233.3591390829988,
+      "warmup_sec": 3.532586125000307,
+      "total_inference_sec": 52.223329622001984,
+      "mean_inference_sec": 4.351944135166832,
+      "median_inference_sec": 4.730964645500535,
+      "total_audio_sec": 53.269333333333336,
+      "rtf": 0.9803638670530007,
+      "corpus_wer": 0.12418300653594772,
+      "mean_sample_wer": 0.11877828054298642,
+      "median_sample_wer": 0.0
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "sample_00",
+      "voice": "af_sarah",
+      "text": "Hello there can you hear me clearly",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_00_af_sarah.wav",
+      "duration_sec": 1.6,
+      "whisper_tiny": {
+        "transcript": "Hello there, can you hear me clearly?",
+        "latency_sec": 0.6142412919998606,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 7
+      },
+      "kyutai_mlx": {
+        "transcript": "Hello there, can you hear me clearly?",
+        "latency_sec": 2.6878878330007865,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 7
+      }
+    },
+    {
+      "sample_id": "sample_01",
+      "voice": "af_sarah",
+      "text": "Please cancel active speech as soon as the user starts talking and wait for the next request",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_01_af_sarah.wav",
+      "duration_sec": 5.141333333333334,
+      "whisper_tiny": {
+        "transcript": "Please cancel active speech as soon as the user starts talking and wait for the next request.",
+        "latency_sec": 0.23673833299835678,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 17
+      },
+      "kyutai_mlx": {
+        "transcript": "Please cancel active speech. As soon as the user starts talking and wait for the next request.",
+        "latency_sec": 4.738342874999944,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 17
+      }
+    },
+    {
+      "sample_id": "sample_02",
+      "voice": "af_sarah",
+      "text": "Kyutai Whisper Kokoro and Ollama are all running locally on this machine today",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_02_af_sarah.wav",
+      "duration_sec": 4.416,
+      "whisper_tiny": {
+        "transcript": "Q. Di Wisper Cacorro and Alama are all running locally on this machine today.",
+        "latency_sec": 0.22673845799909031,
+        "wer": 0.38461538461538464,
+        "edit_distance": 5,
+        "ref_words": 13
+      },
+      "kyutai_mlx": {
+        "transcript": "Kudai whisper Kokoro and Alama are all running locally on this machine today.",
+        "latency_sec": 4.271008083000197,
+        "wer": 0.15384615384615385,
+        "edit_distance": 2,
+        "ref_words": 13
+      }
+    },
+    {
+      "sample_id": "sample_03",
+      "voice": "af_sarah",
+      "text": "We are benchmarking speech recognition on clean synthetic English audio before adding background noise",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_03_af_sarah.wav",
+      "duration_sec": 5.930666666666666,
+      "whisper_tiny": {
+        "transcript": "We are benchmarking speech recognition on clean synthetic English audio before adding background noise.",
+        "latency_sec": 0.19982266599981813,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 14
+      },
+      "kyutai_mlx": {
+        "transcript": "We are benchmarking speech recognition on clean, synthetic English audio before adding background noise.",
+        "latency_sec": 5.334294874999614,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 14
+      }
+    },
+    {
+      "sample_id": "sample_04",
+      "voice": "af_heart",
+      "text": "Hello there can you hear me clearly",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_04_af_heart.wav",
+      "duration_sec": 1.728,
+      "whisper_tiny": {
+        "transcript": "Hello there, can you hear me clearly?",
+        "latency_sec": 0.17580049999924086,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 7
+      },
+      "kyutai_mlx": {
+        "transcript": "Hello there, can you hear me clearly?",
+        "latency_sec": 2.2792182080011116,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 7
+      }
+    },
+    {
+      "sample_id": "sample_05",
+      "voice": "af_heart",
+      "text": "Please cancel active speech as soon as the user starts talking and wait for the next request",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_05_af_heart.wav",
+      "duration_sec": 5.312,
+      "whisper_tiny": {
+        "transcript": "Please cancel active speech as soon as the user starts talking and wait for the next request.",
+        "latency_sec": 0.20728383300047426,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 17
+      },
+      "kyutai_mlx": {
+        "transcript": "Please cancel active speech. As soon as the user starts talking and wait for the next request.",
+        "latency_sec": 4.8182958329998655,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 17
+      }
+    },
+    {
+      "sample_id": "sample_06",
+      "voice": "af_heart",
+      "text": "Kyutai Whisper Kokoro and Ollama are all running locally on this machine today",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_06_af_heart.wav",
+      "duration_sec": 4.544,
+      "whisper_tiny": {
+        "transcript": "Qday Whisper Kakoro and Alama are all running locally on this machine today.",
+        "latency_sec": 0.2096192080007313,
+        "wer": 0.23076923076923078,
+        "edit_distance": 3,
+        "ref_words": 13
+      },
+      "kyutai_mlx": {
+        "transcript": "Kudai whisper Kokoro",
+        "latency_sec": 4.304225166000833,
+        "wer": 0.8461538461538461,
+        "edit_distance": 11,
+        "ref_words": 13
+      }
+    },
+    {
+      "sample_id": "sample_07",
+      "voice": "af_heart",
+      "text": "We are benchmarking speech recognition on clean synthetic English audio before adding background noise",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_07_af_heart.wav",
+      "duration_sec": 6.058666666666666,
+      "whisper_tiny": {
+        "transcript": "We are benchmarking speech recognition on clean synthetic English audio before adding background noise.",
+        "latency_sec": 0.22980708300019614,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 14
+      },
+      "kyutai_mlx": {
+        "transcript": "We are benchmarking speech recognition on clean, synthetic English audio before adding background noise.",
+        "latency_sec": 5.640522375000728,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 14
+      }
+    },
+    {
+      "sample_id": "sample_08",
+      "voice": "am_puck",
+      "text": "Hello there can you hear me clearly",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_08_am_puck.wav",
+      "duration_sec": 1.6213333333333333,
+      "whisper_tiny": {
+        "transcript": "Hello there, can you hear me clearly?",
+        "latency_sec": 0.19652524999946763,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 7
+      },
+      "kyutai_mlx": {
+        "transcript": "Hello there, can you hear me clearly?",
+        "latency_sec": 2.2648973329996807,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 7
+      }
+    },
+    {
+      "sample_id": "sample_09",
+      "voice": "am_puck",
+      "text": "Please cancel active speech as soon as the user starts talking and wait for the next request",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_09_am_puck.wav",
+      "duration_sec": 5.482666666666667,
+      "whisper_tiny": {
+        "transcript": "Please cancel Active Speech as soon as the user starts talking and wait for the next request.",
+        "latency_sec": 0.21395912499974656,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 17
+      },
+      "kyutai_mlx": {
+        "transcript": "Please cancel active speech as soon as the user starts talking and wait for the next requ requ",
+        "latency_sec": 5.261540457999217,
+        "wer": 0.11764705882352941,
+        "edit_distance": 2,
+        "ref_words": 17
+      }
+    },
+    {
+      "sample_id": "sample_10",
+      "voice": "am_puck",
+      "text": "Kyutai Whisper Kokoro and Ollama are all running locally on this machine today",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_10_am_puck.wav",
+      "duration_sec": 4.928,
+      "whisper_tiny": {
+        "transcript": "Qday Whisper Kakoro and Alama are all running locally on this machine today.",
+        "latency_sec": 0.21636362500066753,
+        "wer": 0.23076923076923078,
+        "edit_distance": 3,
+        "ref_words": 13
+      },
+      "kyutai_mlx": {
+        "transcript": "request. Kudai whisper Koko and Alama are all running locally on this machine today.",
+        "latency_sec": 4.723586416001126,
+        "wer": 0.3076923076923077,
+        "edit_distance": 4,
+        "ref_words": 13
+      }
+    },
+    {
+      "sample_id": "sample_11",
+      "voice": "am_puck",
+      "text": "We are benchmarking speech recognition on clean synthetic English audio before adding background noise",
+      "audio_path": "server_spec/results/stt_model_benchmark_audio/sample_11_am_puck.wav",
+      "duration_sec": 6.506666666666667,
+      "whisper_tiny": {
+        "transcript": "We are benchmarking speech recognition on clean synthetic English audio before adding background noise.",
+        "latency_sec": 0.22055749999890395,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 14
+      },
+      "kyutai_mlx": {
+        "transcript": "We are benchmarking speech recognition on clean, synthetic English audio before adding background noise.",
+        "latency_sec": 5.89951016699888,
+        "wer": 0.0,
+        "edit_distance": 0,
+        "ref_words": 14
+      }
+    }
+  ]
+}

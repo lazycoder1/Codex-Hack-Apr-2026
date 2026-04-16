@@ -1,0 +1,9 @@
+fastapi[standard]
+kokoro-onnx
+msgpack
+numpy
+openai
+sounddevice
+sphn
+uvicorn
+websockets

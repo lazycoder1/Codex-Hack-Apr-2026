@@ -1,0 +1,41 @@
+{
+  "slice_id": "slice_00_example",
+  "title": "Example slice",
+  "row_target": 250,
+  "scenario_id": "chorecoin_pitch_v1",
+  "description": "Describe the interruption or non-interruption lane this slice owns.",
+  "label_action_mix": {
+    "interrupt": 0.5,
+    "noop": 0.5,
+    "support_other_investor": 0.0
+  },
+  "label_reasons": [
+    "false_premise"
+  ],
+  "touchpoint_kinds": [
+    "interrupt_touchpoint",
+    "non_interrupt_touchpoint"
+  ],
+  "must_include": [
+    "The generated windows should stay anchored to the source scenario."
+  ],
+  "must_avoid": [
+    "Do not produce generic startup filler detached from the scenario."
+  ],
+  "speaker_patterns": [
+    "Founder monologue",
+    "Founder followed by other judge reaction"
+  ],
+  "asr_noise_profile": [
+    "lowercase only",
+    "dropped punctuation",
+    "minor word drop"
+  ],
+  "examples": [
+    {
+      "touchpoint": "Parents can rent kids out to neighbors for chores.",
+      "expected_action": "interrupt",
+      "expected_reason": "ethical_risk"
+    }
+  ]
+}

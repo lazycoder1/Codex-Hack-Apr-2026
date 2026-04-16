@@ -1,0 +1,4 @@
+generated/*.jsonl
+generated/*.json
+generated/*.log
+generated/*.tmp
