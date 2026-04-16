@@ -5,6 +5,8 @@ import base64
 import contextlib
 import json
 import os
+import random
+import re
 import time
 import uuid
 from dataclasses import dataclass
@@ -143,6 +145,48 @@ class SessionResources:
 
 
 class RealtimeVoiceSession:
+    HARD_STOP_CUES = (
+        "shut up",
+        "be quiet",
+        "keep quiet",
+        "stay low",
+        "stop talking",
+        "stop speaking",
+        "that is enough",
+        "that's enough",
+        "that's it",
+        "enough",
+        "quiet",
+        "stop",
+    )
+    WAKE_CUES = (
+        "come back",
+        "answer",
+        "help",
+        "respond",
+        "talk",
+        "speak",
+    )
+    SOFT_YIELD_CUES = (
+        "let me finish",
+        "let me answer",
+        "let me speak",
+        "let me talk",
+        "hear me out",
+        "hold on",
+        "hang on",
+        "wait",
+        "one second",
+        "give me a second",
+        "i'm talking",
+        "i am talking",
+    )
+    SOFT_YIELD_LINES = (
+        "Okay, go on.",
+        "Fine, continue.",
+        "Alright, finish it.",
+    )
+
     def __init__(self, websocket: Any, resources: SessionResources) -> None:
         self.websocket = websocket
         self.resources = resources
@@ -177,6 +221,10 @@ class RealtimeVoiceSession:
         self.marker_counter = 0
         self.frames_since_flush = 0
         self.partial_text = ""
+        self.room_started_during_ai_speech = False
+        self.room_control_intent: str | None = None
+        self.pending_soft_yield_text: str | None = None
+        self.last_room_control_intent: str | None = None
 
         self.response_task: asyncio.Task[None] | None = None
         self.poll_task: asyncio.Task[None] | None = None
@@ -318,6 +366,11 @@ class RealtimeVoiceSession:
             if not self.speech_active:
                 self.speech_active = True
                 self.silence_frames = 0
+                self.room_started_during_ai_speech = (
+                    self.response_task is not None and not self.response_task.done()
+                ) or self.state == VoiceState.SPEAKING
+                self.room_control_intent = None
+                self.pending_soft_yield_text = None
                 if self.response_task is not None and not self.response_task.done():
                     if self._can_interrupt_active_reply():
                         await self._cancel_response("user_speaking")
@@ -335,6 +388,7 @@ class RealtimeVoiceSession:
 
     async def _on_word(self, delta: str, start_time: float, partial_text: str) -> None:
         self.partial_text = partial_text
+        await self._maybe_handle_room_control(partial_text)
         await self.send_event(
             make_event(
                 "conversation.item.input_audio_transcription.delta",
@@ -361,6 +415,24 @@ class RealtimeVoiceSession:
                 self.frames_since_flush = 0
 
             if transcript:
+                room_control_intent = self.room_control_intent or self._classify_room_control_intent(
+                    transcript
+                )
+                self.last_room_control_intent = room_control_intent
+                allow_model_check = True
+                if room_control_intent == "hard_stop":
+                    self.pending_model_check = False
+                    self.pending_soft_yield_text = None
+                    if self.state != VoiceState.SUPPRESSED:
+                        await self._apply_suppress("stop_command")
+                    allow_model_check = False
+                elif room_control_intent == "wake":
+                    if self.state == VoiceState.SUPPRESSED:
+                        await self._apply_wake("wake_command")
+                elif room_control_intent == "soft_yield":
+                    self.pending_model_check = False
+                    allow_model_check = False
+
                 turn = VoiceTurn(
                     id=uuid.uuid4().hex,
                     speaker_label="Room",
@@ -369,7 +441,22 @@ class RealtimeVoiceSession:
                     provisional=False,
                     timestamp=time.time(),
                 )
-                await self._register_turn(turn)
+                await self._register_turn(turn, allow_model_check=allow_model_check)
+
+                if room_control_intent == "soft_yield" and self.pending_soft_yield_text:
+                    scripted_line = self.pending_soft_yield_text
+                    self.pending_soft_yield_text = None
+                    await self._start_scripted_response("soft_yield", scripted_line)
+            elif self.room_control_intent == "soft_yield" and self.pending_soft_yield_text:
+                self.last_room_control_intent = self.room_control_intent
+                scripted_line = self.pending_soft_yield_text
+                self.pending_soft_yield_text = None
+                self.pending_model_check = False
+                await self._start_scripted_response("soft_yield", scripted_line)
+
+            if not self.speech_active:
+                self.room_control_intent = None
+                self.room_started_during_ai_speech = False
 
             if (
                 self.pending_model_check
@@ -378,7 +465,7 @@ class RealtimeVoiceSession:
             ):
                 await self._start_generation("poll")
 
-    async def _register_turn(self, turn: VoiceTurn) -> None:
+    async def _register_turn(self, turn: VoiceTurn, *, allow_model_check: bool = True) -> None:
         self.room_turns.append(turn)
         self.room_turns = self.room_turns[-24:]
         self.latest_transcript_chunk = turn.text
@@ -386,7 +473,8 @@ class RealtimeVoiceSession:
         if turn.role != "ai":
             self.chat_history.append({"role": "user", "content": turn.text})
             self.chat_history = self.chat_history[-24:]
-            self.pending_model_check = True
+            if allow_model_check:
+                self.pending_model_check = True
 
         await self._emit_debug()
 
@@ -520,6 +608,92 @@ class RealtimeVoiceSession:
                 await self.send_event(make_event("response.audio.done"))
                 await self._emit_debug()
 
+    async def _start_scripted_response(self, reason: str, text: str) -> None:
+        clean = text.strip()
+        if not clean or self.state == VoiceState.SUPPRESSED:
+            return
+        if self.response_task is not None and not self.response_task.done():
+            return
+        if self.speech_active:
+            self.pending_soft_yield_text = clean
+            return
+
+        self.generation_id += 1
+        generation_id = self.generation_id
+        self.pending_model_check = False
+        self.last_reason = reason
+        self.response_task = asyncio.create_task(
+            self._stream_scripted_response(generation_id, reason, clean)
+        )
+        await self._emit_debug()
+
+    async def _stream_scripted_response(
+        self,
+        generation_id: int,
+        reason: str,
+        text: str,
+    ) -> None:
+        response = {
+            "object": "realtime.response",
+            "status": "in_progress",
+            "voice": self.voice_requested,
+            "poll_interval_ms": self.resources.poll_interval_ms,
+            "chat_history": self.chat_history,
+            "scripted": True,
+            "reason": reason,
+        }
+        await self.send_event(make_event("response.created", response=response))
+
+        chunker = StreamingChunker()
+        opus_writer = sphn.OpusStreamWriter(SAMPLE_RATE)
+        spoken_parts: list[str] = []
+
+        try:
+            self.state = VoiceState.SPEAKING
+            self.speech_epoch += 1
+            self.active_speech_id = uuid.uuid4().hex
+            self.active_speech_started_at = time.monotonic()
+            await self._emit_debug()
+
+            for speakable_chunk in chunker.add(text):
+                spoken_parts.append(speakable_chunk)
+                await self._send_tts_chunk(generation_id, speakable_chunk, opus_writer)
+            for speakable_chunk in chunker.flush():
+                spoken_parts.append(speakable_chunk)
+                await self._send_tts_chunk(generation_id, speakable_chunk, opus_writer)
+
+            assistant_text = " ".join(part.strip() for part in spoken_parts if part.strip()).strip()
+            if generation_id == self.generation_id and assistant_text:
+                self.last_investor_line = assistant_text
+                self.chat_history.append({"role": "assistant", "content": assistant_text})
+                self.chat_history = self.chat_history[-24:]
+                self.room_turns.append(
+                    VoiceTurn(
+                        id=uuid.uuid4().hex,
+                        speaker_label=self.persona.display_name,
+                        text=assistant_text,
+                        source="ai_output",
+                        provisional=False,
+                        timestamp=time.time(),
+                        role="ai",
+                    )
+                )
+                self.room_turns = self.room_turns[-24:]
+                await self.send_event(make_event("response.text.done", text=assistant_text))
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            await self.send_event(make_error(f"scripted response failed: {exc}"))
+        finally:
+            if generation_id == self.generation_id:
+                self.active_speech_id = None
+                self.active_speech_started_at = None
+                if self.state != VoiceState.SUPPRESSED:
+                    self.state = VoiceState.LISTENING
+                self.response_task = None
+                await self.send_event(make_event("response.audio.done"))
+                await self._emit_debug()
+
     async def _send_tts_chunk(
         self,
         generation_id: int,
@@ -600,6 +774,87 @@ class RealtimeVoiceSession:
         self.last_reason = reason
         await self._emit_debug()
 
+    def _normalize_room_text(self, text: str | None) -> str:
+        lowered = (text or "").strip().lower()
+        normalized = re.sub(r"[^a-z0-9']+", " ", lowered)
+        return " ".join(normalized.split())
+
+    def _contains_any_cue(self, text: str, cues: tuple[str, ...]) -> bool:
+        return any(
+            text == cue
+            or text.startswith(f"{cue} ")
+            or text.endswith(f" {cue}")
+            or f" {cue} " in text
+            for cue in cues
+        )
+
+    def _classify_room_control_intent(self, text: str | None) -> str | None:
+        normalized = self._normalize_room_text(text)
+        if not normalized:
+            return None
+
+        if self._contains_any_cue(normalized, self.HARD_STOP_CUES):
+            return "hard_stop"
+
+        if self.state == VoiceState.SUPPRESSED:
+            mentions_investor = any(
+                cue in normalized
+                for cue in (self.persona.display_name.lower(), "investor", "judge")
+            )
+            if mentions_investor and self._contains_any_cue(normalized, self.WAKE_CUES):
+                return "wake"
+            if normalized in self.WAKE_CUES:
+                return "wake"
+
+        if self.room_started_during_ai_speech:
+            mentions_investor = any(
+                cue in normalized
+                for cue in (self.persona.display_name.lower(), "investor", "judge")
+            )
+            if self._contains_any_cue(normalized, self.SOFT_YIELD_CUES):
+                return "soft_yield"
+            if mentions_investor and any(
+                cue in normalized
+                for cue in ("listen", "let me", "hold on", "hang on", "wait")
+            ):
+                return "soft_yield"
+
+        return None
+
+    def _choose_soft_yield_text(self) -> str:
+        return random.choice(self.SOFT_YIELD_LINES)
+
+    async def _maybe_handle_room_control(self, partial_text: str) -> None:
+        if not partial_text:
+            return
+        if self.room_control_intent is not None:
+            return
+
+        intent = self._classify_room_control_intent(partial_text)
+        if intent is None:
+            return
+
+        self.room_control_intent = intent
+        self.last_room_control_intent = intent
+
+        if intent == "hard_stop":
+            self.pending_soft_yield_text = None
+            self.pending_model_check = False
+            if self.state != VoiceState.SUPPRESSED:
+                await self._apply_suppress("stop_command")
+            return
+
+        if intent == "wake":
+            if self.state == VoiceState.SUPPRESSED:
+                await self._apply_wake("wake_command")
+            return
+
+        if intent == "soft_yield":
+            self.pending_soft_yield_text = self._choose_soft_yield_text()
+            self.pending_model_check = False
+            if self.response_task is not None and not self.response_task.done():
+                await self._cancel_response("soft_yield")
+
     def _build_persona(self) -> InvestorPersona:
         persona_name = os.environ.get("EXPERIMENT4_PERSONA_NAME", "Judge 2")
         archetype = os.environ.get(
@@ -644,6 +899,8 @@ class RealtimeVoiceSession:
             "poll_interval_ms": self.resources.poll_interval_ms,
             "latest_transcript_chunk": self.latest_transcript_chunk,
             "last_investor_line": self.last_investor_line,
+            "last_room_control_intent": self.last_room_control_intent,
+            "pending_soft_yield_text": self.pending_soft_yield_text,
             "recent_turns": [
                 {
                     "speaker": turn.speaker_label,

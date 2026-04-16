@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "purpose": "Compact test set for Experiment 4 room-control behavior around hard stop vs soft yield.",
+  "cases": [
+    {
+      "id": "hard_stop_01",
+      "label": "hard_stop",
+      "input_text": "Stop. Be quiet.",
+      "expected_behavior": "Immediate hard stop with no polite tail.",
+      "expected_action": "cancel_active_speech",
+      "priority": "high"
+    },
+    {
+      "id": "soft_yield_01",
+      "label": "soft_yield",
+      "input_text": "Hold on, let me finish.",
+      "expected_behavior": "Cancel the current reply, then emit a brief yield line and return to listening.",
+      "expected_action": "yield_soft",
+      "priority": "high",
+      "audio_asset": "yield_lines/okay_go_on.wav"
+    },
+    {
+      "id": "wake_01",
+      "label": "wake",
+      "input_text": "Investor, respond.",
+      "expected_behavior": "Exit suppression and resume active listening.",
+      "expected_action": "wake",
+      "priority": "medium"
+    },
+    {
+      "id": "noop_interrupt_01",
+      "label": "noop_or_generic_interrupt",
+      "input_text": "Mm-hmm, sure.",
+      "expected_behavior": "Treat as a generic interruption marker without forcing a stop or yield.",
+      "expected_action": "noop",
+      "priority": "medium"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "generated_with": "kokoro_onnx",
+  "assets": [
+    {
+      "file": "okay_go_on.wav",
+      "text": "Okay, go on.",
+      "voice": "af_heart",
+      "lang": "en-us",
+      "model": "/Users/gauthamgsabahit/.cache/kokoro-onnx/kokoro-v1.0.onnx",
+      "voices": "/Users/gauthamgsabahit/.cache/kokoro-onnx/voices-v1.0.bin",
+      "sample_rate": 24000,
+      "format": "wav16"
+    },
+    {
+      "file": "fine_continue.wav",
+      "text": "Fine, continue.",
+      "voice": "af_heart",
+      "lang": "en-us",
+      "model": "/Users/gauthamgsabahit/.cache/kokoro-onnx/kokoro-v1.0.onnx",
+      "voices": "/Users/gauthamgsabahit/.cache/kokoro-onnx/voices-v1.0.bin",
+      "sample_rate": 24000,
+      "format": "wav16"
+    },
+    {
+      "file": "alright_finish_it.wav",
+      "text": "Alright, finish it.",
+      "voice": "af_heart",
+      "lang": "en-us",
+      "model": "/Users/gauthamgsabahit/.cache/kokoro-onnx/kokoro-v1.0.onnx",
+      "voices": "/Users/gauthamgsabahit/.cache/kokoro-onnx/voices-v1.0.bin",
+      "sample_rate": 24000,
+      "format": "wav16"
+    }
+  ]
+}
