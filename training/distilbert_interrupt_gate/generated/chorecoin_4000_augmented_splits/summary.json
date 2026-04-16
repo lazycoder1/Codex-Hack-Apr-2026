@@ -1,0 +1,7 @@
+{
+  "source_rows": 3991,
+  "train_rows": 3193,
+  "val_rows": 402,
+  "test_rows": 396,
+  "output_dir": "training/distilbert_interrupt_gate/generated/chorecoin_4000_augmented_splits"
+}

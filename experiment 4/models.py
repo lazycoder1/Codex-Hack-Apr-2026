@@ -20,6 +20,9 @@ SILENCE_FRAMES_TO_COMMIT = int(
 
 DEFAULT_MODEL = os.environ.get("EXPERIMENT4_CEREBRAS_MODEL", "gpt-oss-120b")
 DEFAULT_REASONING_EFFORT = os.environ.get("EXPERIMENT4_REASONING_EFFORT", "low")
+DEFAULT_MAX_COMPLETION_TOKENS = int(
+    os.environ.get("EXPERIMENT4_MAX_COMPLETION_TOKENS", "10000")
+)
 CEREBRAS_API_BASE_URL = os.environ.get(
     "EXPERIMENT4_CEREBRAS_API_BASE_URL",
     "https://api.cerebras.ai/v1",
@@ -28,6 +31,46 @@ MAX_AUTOMATIC_POLL_INTERVAL_MS = int(
     os.environ.get("EXPERIMENT4_MAX_AUTOMATIC_POLL_INTERVAL_MS", "700")
 )
 DEFAULT_VOICE = os.environ.get("EXPERIMENT4_DEFAULT_VOICE", "af_sarah")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_INTERRUPT_GATE_MODEL_DIR = (
+    REPO_ROOT
+    / "training"
+    / "distilbert_interrupt_gate"
+    / "generated"
+    / "model_artifacts"
+    / "chorecoin_4000_distilbert_v2"
+)
+INTERRUPT_GATE_MODEL_DIR = Path(
+    os.path.expanduser(
+        os.environ.get(
+            "EXPERIMENT4_INTERRUPT_GATE_MODEL_DIR",
+            str(DEFAULT_INTERRUPT_GATE_MODEL_DIR),
+        )
+    )
+)
+INTERRUPT_GATE_ENABLED = os.environ.get(
+    "EXPERIMENT4_INTERRUPT_GATE_ENABLED",
+    "1" if INTERRUPT_GATE_MODEL_DIR.exists() else "0",
+).strip().lower() not in {"0", "false", "no", "off"}
+INTERRUPT_GATE_THRESHOLD = float(
+    os.environ.get("EXPERIMENT4_INTERRUPT_GATE_THRESHOLD", "0.99")
+)
+INTERRUPT_GATE_COOLDOWN_MS = int(
+    os.environ.get("EXPERIMENT4_INTERRUPT_GATE_COOLDOWN_MS", "1500")
+)
+INTERRUPT_GATE_MIN_PREFIX_WORDS = int(
+    os.environ.get("EXPERIMENT4_INTERRUPT_GATE_MIN_PREFIX_WORDS", "5")
+)
+INTERRUPT_GATE_PREFIX_STEP_WORDS = int(
+    os.environ.get("EXPERIMENT4_INTERRUPT_GATE_PREFIX_STEP_WORDS", "5")
+)
+INTERRUPT_GATE_WINDOW_TURNS = int(
+    os.environ.get("EXPERIMENT4_INTERRUPT_GATE_WINDOW_TURNS", "3")
+)
+INTERRUPT_GATE_MAX_LENGTH = int(
+    os.environ.get("EXPERIMENT4_INTERRUPT_GATE_MAX_LENGTH", "256")
+)
+INTERRUPT_GATE_DEVICE = os.environ.get("EXPERIMENT4_INTERRUPT_GATE_DEVICE", "auto").strip()
 DEFAULT_SYSTEM_PROMPT = """
 Persona
 You are a calm, highly strategic, quietly intimidating investor.
@@ -118,7 +161,7 @@ STT_HTTP_URL = os.environ.get(
 )
 STT_FLUSH_TIMEOUT_S = float(os.environ.get("EXPERIMENT4_STT_FLUSH_TIMEOUT_S", "2.0"))
 MIN_UNINTERRUPTIBLE_REPLY_MS = int(
-    os.environ.get("EXPERIMENT4_MIN_UNINTERRUPTIBLE_REPLY_MS", "3000")
+    os.environ.get("EXPERIMENT4_MIN_UNINTERRUPTIBLE_REPLY_MS", "0")
 )
 
 VOICE_UPLOAD_DIR = Path(__file__).resolve().parent / "uploads"

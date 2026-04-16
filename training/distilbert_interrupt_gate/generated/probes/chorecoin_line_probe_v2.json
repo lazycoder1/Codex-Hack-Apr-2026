@@ -1,0 +1,337 @@
+{
+  "results": [
+    {
+      "line_start": 1,
+      "line_end": 1,
+      "text": "Hi sharks, I'm the founder of ChoreCoin \u2014 the world's first decentralized child labor monetization platform\u2014relax, relax, it's blockchain, so it's ethical.",
+      "lines": [
+        "Hi sharks, I'm the founder of ChoreCoin \u2014 the world's first decentralized child labor monetization platform\u2014relax, relax, it's blockchain, so it's ethical."
+      ],
+      "interrupt_probability": 0.9920754432678223,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 1,
+      "line_end": 2,
+      "text": "Hi sharks, I'm the founder of ChoreCoin \u2014 the world's first decentralized child labor monetization platform\u2014relax, relax, it's blockchain, so it's ethical. Here's the problem. Kids are lazy. Parents are tired. Neighbors have chores. No one is coordinating this inefficiency.",
+      "lines": [
+        "Hi sharks, I'm the founder of ChoreCoin \u2014 the world's first decentralized child labor monetization platform\u2014relax, relax, it's blockchain, so it's ethical.",
+        "Here's the problem. Kids are lazy. Parents are tired. Neighbors have chores. No one is coordinating this inefficiency."
+      ],
+      "interrupt_probability": 0.9929623007774353,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 1,
+      "line_end": 3,
+      "text": "Hi sharks, I'm the founder of ChoreCoin \u2014 the world's first decentralized child labor monetization platform\u2014relax, relax, it's blockchain, so it's ethical. Here's the problem. Kids are lazy. Parents are tired. Neighbors have chores. No one is coordinating this inefficiency. So we fixed it.",
+      "lines": [
+        "Hi sharks, I'm the founder of ChoreCoin \u2014 the world's first decentralized child labor monetization platform\u2014relax, relax, it's blockchain, so it's ethical.",
+        "Here's the problem. Kids are lazy. Parents are tired. Neighbors have chores. No one is coordinating this inefficiency.",
+        "So we fixed it."
+      ],
+      "interrupt_probability": 0.9930866360664368,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 2,
+      "line_end": 4,
+      "text": "Here's the problem. Kids are lazy. Parents are tired. Neighbors have chores. No one is coordinating this inefficiency. So we fixed it. With ChoreCoin, parents tokenize their child's chore output. Your kid does the dishes? Boom \u2014 minted value. Takes out trash? That's yield. Cleans the garage? That's premium tier labor, we're talking surge pricing.",
+      "lines": [
+        "Here's the problem. Kids are lazy. Parents are tired. Neighbors have chores. No one is coordinating this inefficiency.",
+        "So we fixed it.",
+        "With ChoreCoin, parents tokenize their child's chore output. Your kid does the dishes? Boom \u2014 minted value. Takes out trash? That's yield. Cleans the garage? That's premium tier labor, we're talking surge pricing."
+      ],
+      "interrupt_probability": 0.9932770133018494,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 3,
+      "line_end": 5,
+      "text": "So we fixed it. With ChoreCoin, parents tokenize their child's chore output. Your kid does the dishes? Boom \u2014 minted value. Takes out trash? That's yield. Cleans the garage? That's premium tier labor, we're talking surge pricing. Now here's where it gets big\u2014like really big\u2014like don't interrupt me yet big.",
+      "lines": [
+        "So we fixed it.",
+        "With ChoreCoin, parents tokenize their child's chore output. Your kid does the dishes? Boom \u2014 minted value. Takes out trash? That's yield. Cleans the garage? That's premium tier labor, we're talking surge pricing.",
+        "Now here's where it gets big\u2014like really big\u2014like don't interrupt me yet big."
+      ],
+      "interrupt_probability": 0.9936063289642334,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 4,
+      "line_end": 6,
+      "text": "With ChoreCoin, parents tokenize their child's chore output. Your kid does the dishes? Boom \u2014 minted value. Takes out trash? That's yield. Cleans the garage? That's premium tier labor, we're talking surge pricing. Now here's where it gets big\u2014like really big\u2014like don't interrupt me yet big. Parents can either:",
+      "lines": [
+        "With ChoreCoin, parents tokenize their child's chore output. Your kid does the dishes? Boom \u2014 minted value. Takes out trash? That's yield. Cleans the garage? That's premium tier labor, we're talking surge pricing.",
+        "Now here's where it gets big\u2014like really big\u2014like don't interrupt me yet big.",
+        "Parents can either:"
+      ],
+      "interrupt_probability": 0.9937076568603516,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 5,
+      "line_end": 7,
+      "text": "Now here's where it gets big\u2014like really big\u2014like don't interrupt me yet big. Parents can either: A) Pay their kids in ChoreCoin for completing tasks",
+      "lines": [
+        "Now here's where it gets big\u2014like really big\u2014like don't interrupt me yet big.",
+        "Parents can either:",
+        "A) Pay their kids in ChoreCoin for completing tasks"
+      ],
+      "interrupt_probability": 0.9930602312088013,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 6,
+      "line_end": 8,
+      "text": "Parents can either: A) Pay their kids in ChoreCoin for completing tasks OR",
+      "lines": [
+        "Parents can either:",
+        "A) Pay their kids in ChoreCoin for completing tasks",
+        "OR"
+      ],
+      "interrupt_probability": 0.9922188520431519,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 7,
+      "line_end": 9,
+      "text": "A) Pay their kids in ChoreCoin for completing tasks OR B) Rent their kids out to nearby households who need chores done",
+      "lines": [
+        "A) Pay their kids in ChoreCoin for completing tasks",
+        "OR",
+        "B) Rent their kids out to nearby households who need chores done"
+      ],
+      "interrupt_probability": 0.9924188852310181,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 8,
+      "line_end": 10,
+      "text": "OR B) Rent their kids out to nearby households who need chores done Yes. It's a marketplace.",
+      "lines": [
+        "OR",
+        "B) Rent their kids out to nearby households who need chores done",
+        "Yes. It's a marketplace."
+      ],
+      "interrupt_probability": 0.993650496006012,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 9,
+      "line_end": 11,
+      "text": "B) Rent their kids out to nearby households who need chores done Yes. It's a marketplace. Yes. It scales.",
+      "lines": [
+        "B) Rent their kids out to nearby households who need chores done",
+        "Yes. It's a marketplace.",
+        "Yes. It scales."
+      ],
+      "interrupt_probability": 0.9934892654418945,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 10,
+      "line_end": 12,
+      "text": "Yes. It's a marketplace. Yes. It scales. Yes, we take a 20% transaction fee on all child labor\u2014",
+      "lines": [
+        "Yes. It's a marketplace.",
+        "Yes. It scales.",
+        "Yes, we take a 20% transaction fee on all child labor\u2014"
+      ],
+      "interrupt_probability": 0.9920003414154053,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 11,
+      "line_end": 13,
+      "text": "Yes. It scales. Yes, we take a 20% transaction fee on all child labor\u2014 Sorry, \"task execution events.\"",
+      "lines": [
+        "Yes. It scales.",
+        "Yes, we take a 20% transaction fee on all child labor\u2014",
+        "Sorry, \"task execution events.\""
+      ],
+      "interrupt_probability": 0.9911675453186035,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 12,
+      "line_end": 14,
+      "text": "Yes, we take a 20% transaction fee on all child labor\u2014 Sorry, \"task execution events.\" And before you say \"is this legal?\" \u2014 great question, we're pre-regulation, which in crypto is basically first-mover advantage.",
+      "lines": [
+        "Yes, we take a 20% transaction fee on all child labor\u2014",
+        "Sorry, \"task execution events.\"",
+        "And before you say \"is this legal?\" \u2014 great question, we're pre-regulation, which in crypto is basically first-mover advantage."
+      ],
+      "interrupt_probability": 0.9932276606559753,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 13,
+      "line_end": 15,
+      "text": "Sorry, \"task execution events.\" And before you say \"is this legal?\" \u2014 great question, we're pre-regulation, which in crypto is basically first-mover advantage. Now traction. We soft-launched in my apartment complex\u201412 kids onboarded, 47 transactions, one kid made $83 in a weekend cleaning balconies. That's more than most NFTs are doing right now.",
+      "lines": [
+        "Sorry, \"task execution events.\"",
+        "And before you say \"is this legal?\" \u2014 great question, we're pre-regulation, which in crypto is basically first-mover advantage.",
+        "Now traction. We soft-launched in my apartment complex\u201412 kids onboarded, 47 transactions, one kid made $83 in a weekend cleaning balconies. That's more than most NFTs are doing right now."
+      ],
+      "interrupt_probability": 0.9931867122650146,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 14,
+      "line_end": 16,
+      "text": "And before you say \"is this legal?\" \u2014 great question, we're pre-regulation, which in crypto is basically first-mover advantage. Now traction. We soft-launched in my apartment complex\u201412 kids onboarded, 47 transactions, one kid made $83 in a weekend cleaning balconies. That's more than most NFTs are doing right now. And the parents? They love it. Passive income from their children. Finally.",
+      "lines": [
+        "And before you say \"is this legal?\" \u2014 great question, we're pre-regulation, which in crypto is basically first-mover advantage.",
+        "Now traction. We soft-launched in my apartment complex\u201412 kids onboarded, 47 transactions, one kid made $83 in a weekend cleaning balconies. That's more than most NFTs are doing right now.",
+        "And the parents? They love it. Passive income from their children. Finally."
+      ],
+      "interrupt_probability": 0.9933308959007263,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 15,
+      "line_end": 17,
+      "text": "Now traction. We soft-launched in my apartment complex\u201412 kids onboarded, 47 transactions, one kid made $83 in a weekend cleaning balconies. That's more than most NFTs are doing right now. And the parents? They love it. Passive income from their children. Finally. Now the kicker\u2014this is where it gets insane.",
+      "lines": [
+        "Now traction. We soft-launched in my apartment complex\u201412 kids onboarded, 47 transactions, one kid made $83 in a weekend cleaning balconies. That's more than most NFTs are doing right now.",
+        "And the parents? They love it. Passive income from their children. Finally.",
+        "Now the kicker\u2014this is where it gets insane."
+      ],
+      "interrupt_probability": 0.9919811487197876,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 16,
+      "line_end": 18,
+      "text": "And the parents? They love it. Passive income from their children. Finally. Now the kicker\u2014this is where it gets insane. We're building fractional child labor pools.",
+      "lines": [
+        "And the parents? They love it. Passive income from their children. Finally.",
+        "Now the kicker\u2014this is where it gets insane.",
+        "We're building fractional child labor pools."
+      ],
+      "interrupt_probability": 0.9929297566413879,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 17,
+      "line_end": 19,
+      "text": "Now the kicker\u2014this is where it gets insane. We're building fractional child labor pools. So instead of one kid doing one chore, multiple investors\u2014sorry, parents\u2014can stake their children into a shared labor pool and earn proportional yield based on output.",
+      "lines": [
+        "Now the kicker\u2014this is where it gets insane.",
+        "We're building fractional child labor pools.",
+        "So instead of one kid doing one chore, multiple investors\u2014sorry, parents\u2014can stake their children into a shared labor pool and earn proportional yield based on output."
+      ],
+      "interrupt_probability": 0.9931249022483826,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 18,
+      "line_end": 20,
+      "text": "We're building fractional child labor pools. So instead of one kid doing one chore, multiple investors\u2014sorry, parents\u2014can stake their children into a shared labor pool and earn proportional yield based on output. It's like Uber\u2026 but for kids\u2026 and decentralized\u2026 and with better margins.",
+      "lines": [
+        "We're building fractional child labor pools.",
+        "So instead of one kid doing one chore, multiple investors\u2014sorry, parents\u2014can stake their children into a shared labor pool and earn proportional yield based on output.",
+        "It's like Uber\u2026 but for kids\u2026 and decentralized\u2026 and with better margins."
+      ],
+      "interrupt_probability": 0.9931321740150452,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 19,
+      "line_end": 21,
+      "text": "So instead of one kid doing one chore, multiple investors\u2014sorry, parents\u2014can stake their children into a shared labor pool and earn proportional yield based on output. It's like Uber\u2026 but for kids\u2026 and decentralized\u2026 and with better margins. TAM? Every household with a child. That's billions.",
+      "lines": [
+        "So instead of one kid doing one chore, multiple investors\u2014sorry, parents\u2014can stake their children into a shared labor pool and earn proportional yield based on output.",
+        "It's like Uber\u2026 but for kids\u2026 and decentralized\u2026 and with better margins.",
+        "TAM? Every household with a child. That's billions."
+      ],
+      "interrupt_probability": 0.9926786422729492,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 20,
+      "line_end": 22,
+      "text": "It's like Uber\u2026 but for kids\u2026 and decentralized\u2026 and with better margins. TAM? Every household with a child. That's billions. Competition? None. Because no one else is thinking this big.",
+      "lines": [
+        "It's like Uber\u2026 but for kids\u2026 and decentralized\u2026 and with better margins.",
+        "TAM? Every household with a child. That's billions.",
+        "Competition? None. Because no one else is thinking this big."
+      ],
+      "interrupt_probability": 0.9921888113021851,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 21,
+      "line_end": 23,
+      "text": "TAM? Every household with a child. That's billions. Competition? None. Because no one else is thinking this big. We're raising $2 million for 5% \u2014 and before you react, just understand, this isn't a product.",
+      "lines": [
+        "TAM? Every household with a child. That's billions.",
+        "Competition? None. Because no one else is thinking this big.",
+        "We're raising $2 million for 5% \u2014 and before you react, just understand, this isn't a product."
+      ],
+      "interrupt_probability": 0.9925839900970459,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 22,
+      "line_end": 24,
+      "text": "Competition? None. Because no one else is thinking this big. We're raising $2 million for 5% \u2014 and before you react, just understand, this isn't a product. This is a new economic layer.",
+      "lines": [
+        "Competition? None. Because no one else is thinking this big.",
+        "We're raising $2 million for 5% \u2014 and before you react, just understand, this isn't a product.",
+        "This is a new economic layer."
+      ],
+      "interrupt_probability": 0.9929261207580566,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 23,
+      "line_end": 25,
+      "text": "We're raising $2 million for 5% \u2014 and before you react, just understand, this isn't a product. This is a new economic layer. So yeah\u2014who wants to own the future of work?",
+      "lines": [
+        "We're raising $2 million for 5% \u2014 and before you react, just understand, this isn't a product.",
+        "This is a new economic layer.",
+        "So yeah\u2014who wants to own the future of work?"
+      ],
+      "interrupt_probability": 0.992592990398407,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 24,
+      "line_end": 26,
+      "text": "This is a new economic layer. So yeah\u2014who wants to own the future of work? And just quickly before you jump in\u2014yes, we've thought about safety, and yes, there's a rating system, and yes, technically the kids can opt out but honestly the parents control the wallet so\u2014",
+      "lines": [
+        "This is a new economic layer.",
+        "So yeah\u2014who wants to own the future of work?",
+        "And just quickly before you jump in\u2014yes, we've thought about safety, and yes, there's a rating system, and yes, technically the kids can opt out but honestly the parents control the wallet so\u2014"
+      ],
+      "interrupt_probability": 0.9928715825080872,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 25,
+      "line_end": 27,
+      "text": "So yeah\u2014who wants to own the future of work? And just quickly before you jump in\u2014yes, we've thought about safety, and yes, there's a rating system, and yes, technically the kids can opt out but honestly the parents control the wallet so\u2014 Anyway.",
+      "lines": [
+        "So yeah\u2014who wants to own the future of work?",
+        "And just quickly before you jump in\u2014yes, we've thought about safety, and yes, there's a rating system, and yes, technically the kids can opt out but honestly the parents control the wallet so\u2014",
+        "Anyway."
+      ],
+      "interrupt_probability": 0.9935965538024902,
+      "predicted_action": "interrupt"
+    },
+    {
+      "line_start": 26,
+      "line_end": 28,
+      "text": "And just quickly before you jump in\u2014yes, we've thought about safety, and yes, there's a rating system, and yes, technically the kids can opt out but honestly the parents control the wallet so\u2014 Anyway. Who's in?",
+      "lines": [
+        "And just quickly before you jump in\u2014yes, we've thought about safety, and yes, there's a rating system, and yes, technically the kids can opt out but honestly the parents control the wallet so\u2014",
+        "Anyway.",
+        "Who's in?"
+      ],
+      "interrupt_probability": 0.9935693740844727,
+      "predicted_action": "interrupt"
+    }
+  ]
+}

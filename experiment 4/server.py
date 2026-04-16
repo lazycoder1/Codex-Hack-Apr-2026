@@ -12,10 +12,16 @@ from fastapi import FastAPI, File, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
 from audio_pipeline import load_kokoro, resolve_kokoro_paths
+from interrupt_gate import InterruptGate
 from models import (
     CEREBRAS_API_BASE_URL,
     DEFAULT_MODEL,
     DEFAULT_POLL_INTERVAL_MS,
+    INTERRUPT_GATE_DEVICE,
+    INTERRUPT_GATE_ENABLED,
+    INTERRUPT_GATE_MAX_LENGTH,
+    INTERRUPT_GATE_MODEL_DIR,
+    INTERRUPT_GATE_THRESHOLD,
     STT_HTTP_URL,
     VOICE_UPLOAD_DIR,
     HealthStatus,
@@ -56,6 +62,25 @@ def build_cerebras_client() -> Any:
 
 
 CEREBRAS_CLIENT = build_cerebras_client()
+
+
+def build_interrupt_gate() -> InterruptGate | None:
+    if not INTERRUPT_GATE_ENABLED:
+        return None
+    if not INTERRUPT_GATE_MODEL_DIR.exists():
+        return None
+    try:
+        return InterruptGate(
+            model_dir=INTERRUPT_GATE_MODEL_DIR,
+            threshold=INTERRUPT_GATE_THRESHOLD,
+            max_length=INTERRUPT_GATE_MAX_LENGTH,
+            requested_device=INTERRUPT_GATE_DEVICE,
+        )
+    except Exception:
+        return None
+
+
+INTERRUPT_GATE = build_interrupt_gate()
 
 app = FastAPI(title="Experiment 4 Voice Server", version="0.1.0")
 app.add_middleware(
@@ -103,6 +128,9 @@ async def v1_health() -> dict[str, Any]:
     payload["uptime_seconds"] = time.monotonic() - APP_START
     payload["model"] = DEFAULT_MODEL
     payload["poll_interval_ms"] = DEFAULT_POLL_INTERVAL_MS
+    payload["interrupt_gate_enabled"] = INTERRUPT_GATE_ENABLED
+    payload["interrupt_gate_up"] = INTERRUPT_GATE is not None
+    payload["interrupt_gate_model_dir"] = str(INTERRUPT_GATE_MODEL_DIR)
     return payload
 
 
@@ -149,6 +177,7 @@ async def realtime_route(websocket: WebSocket) -> None:
             server_id=SERVER_ID,
             cerebras_client=CEREBRAS_CLIENT,
             kokoro=KOKORO,
+            interrupt_gate=INTERRUPT_GATE,
             model=DEFAULT_MODEL,
             poll_interval_ms=DEFAULT_POLL_INTERVAL_MS,
         ),

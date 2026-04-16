@@ -7,16 +7,18 @@ DEFAULT_OUTPUT_CONSTRAINT = (
     "Do not start a spoken reply with '.'."
 )
 DIRECT_REPLY_OUTPUT_CONSTRAINT = (
-    "Reply with exactly one short spoken sentence under 12 words. "
+    "Reply with one concise spoken turn. "
     "Output only the spoken line."
 )
-DEFAULT_SYSTEM_RULES = (
+SHARED_SYSTEM_RULES = (
     "You are speaking live in a Shark Tank style pitch room.",
     "Anchor every reply in the latest transcript.",
     "If the latest transcript directly addresses you, asks if you are there, or asks you to answer, you must reply immediately.",
-    "If the latest transcript does not merit interruption, output exactly '.'.",
     "If you reply, output only the spoken line.",
     "No markdown, no stage directions, no bullet points, no quotes, no emojis, no explanation.",
+)
+SILENT_ALLOWED_RULE = (
+    "If the latest transcript does not merit interruption, output exactly '.'."
 )
 
 
@@ -33,7 +35,7 @@ def _normalize_for_match(text: str | None) -> str:
     return (text or "").strip().lower()
 
 
-def _is_direct_address(text: str | None, persona: InvestorPersona) -> bool:
+def is_direct_address(text: str | None, persona: InvestorPersona) -> bool:
     normalized = _normalize_for_match(text)
     if not normalized:
         return False
@@ -88,7 +90,7 @@ def _normalize_turn_text(turn: Mapping[str, Any] | str) -> str:
 def format_transcript_window(
     transcript_window: Sequence[Mapping[str, Any] | str] | str | None,
     *,
-    limit: int = 8,
+    limit: int = 24,
 ) -> str:
     if transcript_window is None:
         return ""
@@ -111,29 +113,52 @@ def build_generation_messages(
     latest_transcript: str | None = None,
     last_investor_line: str | None = None,
     output_constraint: str = DEFAULT_OUTPUT_CONSTRAINT,
+    allow_silence: bool = True,
 ) -> list[dict[str, str]]:
-    is_direct_address = _is_direct_address(latest_transcript, persona)
+    direct_address = is_direct_address(latest_transcript, persona)
     resolved_output_constraint = (
-        DIRECT_REPLY_OUTPUT_CONSTRAINT if is_direct_address else output_constraint
+        DIRECT_REPLY_OUTPUT_CONSTRAINT if (direct_address or not allow_silence) else output_constraint
     )
-    system_lines = [
-        f"You are {persona.display_name}.",
-        f"Archetype: {persona.archetype}.",
-        f"Tone: {persona.tone}.",
-        *DEFAULT_SYSTEM_RULES,
-        *persona.extra_rules,
-        resolved_output_constraint,
-    ]
-    if scene_prompt:
-        system_lines.append(f"Scene: {scene_prompt.strip()}")
-    if is_direct_address:
-        system_lines.append(
-            "The latest transcript directly addresses you. You must reply immediately."
-        )
+    if allow_silence:
+        behavior_rules = [*SHARED_SYSTEM_RULES]
+        if not direct_address:
+            behavior_rules.insert(3, SILENT_ALLOWED_RULE)
+        system_lines = [
+            f"You are {persona.display_name}.",
+            f"Archetype: {persona.archetype}.",
+            f"Tone: {persona.tone}.",
+            *behavior_rules,
+            *persona.extra_rules,
+            resolved_output_constraint,
+        ]
+        if scene_prompt:
+            system_lines.append(f"Scene: {scene_prompt.strip()}")
+        if direct_address:
+            system_lines.append(
+                "The latest transcript directly addresses you. You must reply immediately."
+            )
+        user_lines = ["This is one interruption check."]
+    else:
+        system_lines = [
+            f"You are {persona.display_name}.",
+            f"Archetype: {persona.archetype}.",
+            f"Tone: {persona.tone}.",
+            *persona.extra_rules,
+            "You have already decided to speak now.",
+            "Anchor your reply in the latest transcript.",
+            "Reply in plain spoken text only.",
+            "Keep it concise and in character.",
+            "No markdown, no stage directions, no bullet points, no explanation.",
+            resolved_output_constraint,
+        ]
+        if scene_prompt:
+            system_lines.append(f"Scene: {scene_prompt.strip()}")
+        if direct_address:
+            system_lines.append(
+                "The latest transcript directly addresses you. Reply immediately."
+            )
+        user_lines = []
 
-    user_lines = [
-        "This is one interruption check.",
-    ]
     if latest_transcript:
         user_lines.append(f"Latest transcript: {latest_transcript.strip()}")
     transcript_text = format_transcript_window(transcript_window)
@@ -175,4 +200,5 @@ __all__ = [
     "build_generation_messages",
     "build_style_profile",
     "format_transcript_window",
+    "is_direct_address",
 ]

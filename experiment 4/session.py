@@ -20,12 +20,18 @@ import websockets
 from audio_pipeline import StreamingChunker
 from models import (
     DEFAULT_REASONING_EFFORT,
+    DEFAULT_MAX_COMPLETION_TOKENS,
     DEFAULT_MODEL,
     DEFAULT_POLL_INTERVAL_MS,
     DEFAULT_SYSTEM_PROMPT,
     DEFAULT_VOICE,
     ENERGY_THRESHOLD,
     FRAME_SIZE,
+    INTERRUPT_GATE_COOLDOWN_MS,
+    INTERRUPT_GATE_MIN_PREFIX_WORDS,
+    INTERRUPT_GATE_PREFIX_STEP_WORDS,
+    INTERRUPT_GATE_THRESHOLD,
+    INTERRUPT_GATE_WINDOW_TURNS,
     MIN_UNINTERRUPTIBLE_REPLY_MS,
     SAMPLE_RATE,
     SILENCE_FRAMES_TO_COMMIT,
@@ -38,7 +44,14 @@ from models import (
     make_event,
     resolve_requested_voice,
 )
-from prompting import InvestorPersona, build_generation_messages, build_style_profile
+from prompting import (
+    DEFAULT_OUTPUT_CONSTRAINT,
+    DIRECT_REPLY_OUTPUT_CONSTRAINT,
+    InvestorPersona,
+    build_generation_messages,
+    build_style_profile,
+    is_direct_address,
+)
 
 
 class STTProxy:
@@ -139,6 +152,7 @@ class SessionResources:
     server_id: str
     cerebras_client: Any
     kokoro: Any
+    interrupt_gate: Any | None = None
     default_voice: str = DEFAULT_VOICE
     model: str = DEFAULT_MODEL
     poll_interval_ms: int = DEFAULT_POLL_INTERVAL_MS
@@ -213,6 +227,13 @@ class RealtimeVoiceSession:
         self.room_turns: list[VoiceTurn] = []
         self.pending_model_check = False
         self.latest_transcript_chunk: str | None = None
+        self.last_gate_probability: float | None = None
+        self.last_gate_window_text: str | None = None
+        self.last_gate_source: str | None = None
+        self.semantic_cooldown_until: float = 0.0
+        self.next_partial_gate_word_threshold = INTERRUPT_GATE_MIN_PREFIX_WORDS
+        self.room_speech_epoch = 0
+        self.last_semantic_trigger_room_epoch = -1
 
         self.opus_reader = sphn.OpusStreamReader(SAMPLE_RATE)
         self.input_remainder = np.array([], dtype=np.float32)
@@ -299,6 +320,12 @@ class RealtimeVoiceSession:
                 timestamp=float(turn_payload.get("timestamp", time.time())),
             )
             await self._register_turn(turn)
+            if turn.role != "ai":
+                await self._maybe_trigger_generation_from_candidate(
+                    turn.text,
+                    source="context_push",
+                    provisional=turn.provisional,
+                )
             return
         if event_type == "audio.append":
             await self._handle_pcm16_audio(
@@ -366,6 +393,8 @@ class RealtimeVoiceSession:
             if not self.speech_active:
                 self.speech_active = True
                 self.silence_frames = 0
+                self.room_speech_epoch += 1
+                self.next_partial_gate_word_threshold = INTERRUPT_GATE_MIN_PREFIX_WORDS
                 self.room_started_during_ai_speech = (
                     self.response_task is not None and not self.response_task.done()
                 ) or self.state == VoiceState.SPEAKING
@@ -389,6 +418,7 @@ class RealtimeVoiceSession:
     async def _on_word(self, delta: str, start_time: float, partial_text: str) -> None:
         self.partial_text = partial_text
         await self._maybe_handle_room_control(partial_text)
+        await self._maybe_trigger_partial_generation(partial_text)
         await self.send_event(
             make_event(
                 "conversation.item.input_audio_transcription.delta",
@@ -442,6 +472,14 @@ class RealtimeVoiceSession:
                     timestamp=time.time(),
                 )
                 await self._register_turn(turn, allow_model_check=allow_model_check)
+                if allow_model_check:
+                    triggered = await self._maybe_trigger_generation_from_candidate(
+                        transcript,
+                        source="committed",
+                        provisional=False,
+                    )
+                    if not triggered and self.resources.interrupt_gate is None:
+                        self.pending_model_check = True
 
                 if room_control_intent == "soft_yield" and self.pending_soft_yield_text:
                     scripted_line = self.pending_soft_yield_text
@@ -473,12 +511,130 @@ class RealtimeVoiceSession:
         if turn.role != "ai":
             self.chat_history.append({"role": "user", "content": turn.text})
             self.chat_history = self.chat_history[-24:]
-            if allow_model_check:
-                self.pending_model_check = True
 
         await self._emit_debug()
 
-    async def _start_generation(self, reason: str) -> None:
+    def _semantic_cooldown_active(self) -> bool:
+        return time.monotonic() < self.semantic_cooldown_until
+
+    def _count_words(self, text: str) -> int:
+        return len([word for word in text.strip().split() if word])
+
+    def _build_gate_window_text(self, candidate_text: str) -> str:
+        candidate = candidate_text.strip()
+        turns = [turn.text.strip() for turn in self.room_turns if turn.role != "ai" and turn.text.strip()]
+        context = turns[-max(0, INTERRUPT_GATE_WINDOW_TURNS - 1) :]
+        if not context or context[-1] != candidate:
+            context.append(candidate)
+        return " ".join(part for part in context if part)
+
+    def _build_generation_window(
+        self,
+        candidate_text: str,
+        *,
+        provisional: bool,
+    ) -> list[dict[str, str]]:
+        window = [
+            {
+                "speaker": turn.speaker_label,
+                "text": turn.text,
+            }
+            for turn in self.room_turns
+        ]
+        if not window or window[-1]["text"] != candidate_text:
+            window.append(
+                {
+                    "speaker": "Room",
+                    "text": candidate_text,
+                    "source": "fast_lane" if provisional else "speaker_context",
+                }
+            )
+        return window
+
+    async def _maybe_trigger_partial_generation(self, partial_text: str) -> None:
+        candidate = partial_text.strip()
+        if not candidate:
+            return
+        if self.state == VoiceState.SUPPRESSED:
+            return
+        word_count = self._count_words(candidate)
+        if word_count < INTERRUPT_GATE_MIN_PREFIX_WORDS:
+            return
+        if word_count < self.next_partial_gate_word_threshold:
+            return
+        self.next_partial_gate_word_threshold = word_count + INTERRUPT_GATE_PREFIX_STEP_WORDS
+        await self._maybe_trigger_generation_from_candidate(
+            candidate,
+            source="partial_prefix",
+            provisional=True,
+        )
+
+    async def _maybe_trigger_generation_from_candidate(
+        self,
+        candidate_text: str,
+        *,
+        source: str,
+        provisional: bool,
+    ) -> bool:
+        candidate = candidate_text.strip()
+        if not candidate:
+            return False
+        if self.state == VoiceState.SUPPRESSED:
+            return False
+        if self.response_task is not None and not self.response_task.done():
+            return False
+        if self.room_control_intent in {"hard_stop", "soft_yield"}:
+            return False
+
+        generation_window = self._build_generation_window(
+            candidate,
+            provisional=provisional,
+        )
+        direct_address = is_direct_address(candidate, self.persona)
+        if direct_address:
+            await self._start_generation(
+                f"direct_address:{source}",
+                latest_text_override=candidate,
+                transcript_window_override=generation_window,
+            )
+            self.last_gate_source = f"direct_address:{source}"
+            self.last_gate_window_text = candidate
+            self.last_gate_probability = 1.0
+            return True
+
+        if self.resources.interrupt_gate is None:
+            return False
+        if self._semantic_cooldown_active():
+            return False
+        if self.last_semantic_trigger_room_epoch == self.room_speech_epoch:
+            return False
+
+        gate_window_text = self._build_gate_window_text(candidate)
+        probability = await asyncio.to_thread(self.resources.interrupt_gate.score, gate_window_text)
+        self.last_gate_probability = probability
+        self.last_gate_window_text = gate_window_text
+        self.last_gate_source = source
+        if probability < INTERRUPT_GATE_THRESHOLD:
+            return False
+
+        self.semantic_cooldown_until = (
+            time.monotonic() + (INTERRUPT_GATE_COOLDOWN_MS / 1000.0)
+        )
+        self.last_semantic_trigger_room_epoch = self.room_speech_epoch
+        await self._start_generation(
+            f"interrupt_gate:{source}",
+            latest_text_override=candidate,
+            transcript_window_override=generation_window,
+        )
+        return True
+
+    async def _start_generation(
+        self,
+        reason: str,
+        *,
+        latest_text_override: str | None = None,
+        transcript_window_override: list[dict[str, str]] | None = None,
+    ) -> None:
         if self.state == VoiceState.SUPPRESSED:
             return
         if self.response_task is not None and not self.response_task.done():
@@ -489,7 +645,12 @@ class RealtimeVoiceSession:
         self.pending_model_check = False
         self.last_reason = reason
         self.response_task = asyncio.create_task(
-            self._generate_and_stream_response(generation_id, reason)
+            self._generate_and_stream_response(
+                generation_id,
+                reason,
+                latest_text_override=latest_text_override,
+                transcript_window_override=transcript_window_override,
+            )
         )
         await self._emit_debug()
 
@@ -497,6 +658,9 @@ class RealtimeVoiceSession:
         self,
         generation_id: int,
         reason: str,
+        *,
+        latest_text_override: str | None = None,
+        transcript_window_override: list[dict[str, str]] | None = None,
     ) -> None:
         response = {
             "object": "realtime.response",
@@ -521,16 +685,20 @@ class RealtimeVoiceSession:
             messages = build_generation_messages(
                 self.persona,
                 scene_prompt=self.scene_prompt,
-                transcript_window=self.room_turns[-8:],
-                latest_transcript=self.latest_transcript_chunk,
+                transcript_window=transcript_window_override or self.room_turns,
+                latest_transcript=latest_text_override or self.latest_transcript_chunk,
                 last_investor_line=self.last_investor_line,
+                output_constraint=(
+                    DEFAULT_OUTPUT_CONSTRAINT if reason == "poll" else DIRECT_REPLY_OUTPUT_CONSTRAINT
+                ),
+                allow_silence=(reason == "poll"),
             )
             stream = await self.resources.cerebras_client.chat.completions.create(
                 model=self.resources.model,
                 messages=messages,
                 stream=True,
                 temperature=0.2,
-                max_completion_tokens=48,
+                max_completion_tokens=DEFAULT_MAX_COMPLETION_TOKENS,
                 reasoning_effort=DEFAULT_REASONING_EFFORT,
             )
 
@@ -899,6 +1067,17 @@ class RealtimeVoiceSession:
             "poll_interval_ms": self.resources.poll_interval_ms,
             "latest_transcript_chunk": self.latest_transcript_chunk,
             "last_investor_line": self.last_investor_line,
+            "interrupt_gate_enabled": self.resources.interrupt_gate is not None,
+            "interrupt_gate_threshold": INTERRUPT_GATE_THRESHOLD,
+            "interrupt_gate_cooldown_ms": INTERRUPT_GATE_COOLDOWN_MS,
+            "interrupt_gate_min_prefix_words": INTERRUPT_GATE_MIN_PREFIX_WORDS,
+            "interrupt_gate_prefix_step_words": INTERRUPT_GATE_PREFIX_STEP_WORDS,
+            "interrupt_gate_window_turns": INTERRUPT_GATE_WINDOW_TURNS,
+            "semantic_cooldown_active": self._semantic_cooldown_active(),
+            "semantic_cooldown_until": self.semantic_cooldown_until,
+            "last_gate_probability": self.last_gate_probability,
+            "last_gate_source": self.last_gate_source,
+            "last_gate_window_text": self.last_gate_window_text,
             "last_room_control_intent": self.last_room_control_intent,
             "pending_soft_yield_text": self.pending_soft_yield_text,
             "recent_turns": [
